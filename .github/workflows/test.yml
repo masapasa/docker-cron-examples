@@ -1,0 +1,24 @@
+name: test
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 5 * * 1"   # weekly: base images and supercronic releases change
+jobs:
+  cron:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        setup: [debian, alpine, supercronic]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker build -t cron-${{ matrix.setup }} ${{ matrix.setup }}
+      - name: Run until the job has run once, with APP_ENV passed to the container
+        shell: bash
+        run: |
+          docker run -d --name c -e APP_ENV=production cron-${{ matrix.setup }}
+          for i in $(seq 1 30); do docker logs c 2>&1 | grep -q "job ran" && break; sleep 5; done
+          docker logs c 2>&1 | grep "job ran" | head -3
+          docker logs c 2>&1 | grep -q "job ran, APP_ENV=\[production\]" || { echo "the job did not see APP_ENV"; docker logs c; exit 1; }
