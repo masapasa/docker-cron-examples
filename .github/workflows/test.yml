@@ -18,7 +18,7 @@ jobs:
       - name: Run until the job has run once, with APP_ENV passed to the container
         shell: bash
         run: |
-          docker run -d --name c -e APP_ENV=production cron-${{ matrix.setup }}
-          for i in $(seq 1 30); do docker logs c 2>&1 | grep -q "job ran" && break; sleep 5; done
-          docker logs c 2>&1 | grep "job ran" | head -3
-          docker logs c 2>&1 | grep -q "job ran, APP_ENV=\[production\]" || { echo "the job did not see APP_ENV"; docker logs c; exit 1; }
+          docker run -d --name cronjob -e APP_ENV=production cron-${{ matrix.setup }}
+          for i in $(seq 1 30); do docker logs cronjob 2>&1 | grep -q "job ran" && break; sleep 5; done
+          docker logs cronjob 2>&1 | grep "job ran" | head -3
+          docker logs cronjob 2>&1 | grep -q "job ran, APP_ENV=\[production\]" || { echo "the job did not see APP_ENV"; docker logs c; exit 1; }
